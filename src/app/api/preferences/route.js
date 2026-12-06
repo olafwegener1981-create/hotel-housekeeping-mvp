@@ -5,7 +5,7 @@ export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const roomParam = searchParams.get('room');
-    const store = readStore();
+    const store = await readStore();
 
     if (!roomParam) {
       return NextResponse.json({ ok: true, store });
@@ -28,7 +28,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Room number is required' }, { status: 400 });
     }
 
-    const updated = updateRoomPreferences({ room, skipCleaning, slots });
+    const updated = await updateRoomPreferences({ room, skipCleaning, slots });
     return NextResponse.json({ ok: true, store: updated });
   } catch (error) {
     return NextResponse.json({ error: 'Invalid payload' }, { status: 500 });

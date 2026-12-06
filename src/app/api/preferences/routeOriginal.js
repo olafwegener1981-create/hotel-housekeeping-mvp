@@ -1,5 +1,23 @@
 import { NextResponse } from 'next/server';
-import { updateRoomPreferences } from '@/lib/store';
+import { readStore, updateRoomPreferences } from '@/lib/store';
+
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const roomParam = searchParams.get('room');
+    const store = readStore();
+
+    if (!roomParam) {
+      return NextResponse.json({ ok: true, store });
+    }
+
+    const roomNum = String(roomParam).trim();
+    const room = store.rooms.find((r) => String(r.number) === roomNum) || null;
+    return NextResponse.json({ ok: true, room });
+  } catch (error) {
+    return NextResponse.json({ error: 'Failed to load preferences' }, { status: 500 });
+  }
+}
 
 export async function POST(request) {
   try {
